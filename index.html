@@ -66,7 +66,7 @@ Object.entries(groups).forEach(([date,matches])=>{
    const stats=document.createElement('div');stats.className='match-stats';
    const heading=document.createElement('strong');heading.textContent='📊 경기 통계';stats.appendChild(heading);
    const table=document.createElement('div');table.className='stats-grid';
-   [['볼 소유',m.stats.redPossession??0+'%',m.stats.bluePossession??0+'%'],['유효 슈팅',m.stats.redShots??0+'회',m.stats.blueShots??0+'회']].forEach(row=>{row.forEach((v,j)=>{const cell=document.createElement('span');cell.textContent=typeof v==='number'?(j===0?v:v):v;table.appendChild(cell);});});
+   [['볼 소유',String(m.stats.redPossession??0)+'%',String(m.stats.bluePossession??0)+'%'],['유효 슈팅',String(m.stats.redShots??0)+'회',String(m.stats.blueShots??0)+'회']].forEach(row=>{row.forEach((v,j)=>{const cell=document.createElement('span');cell.textContent=typeof v==='number'?(j===0?v:v):v;table.appendChild(cell);});});
    stats.appendChild(table);
    const goals=document.createElement('div');goals.className='goal-log';const label=document.createElement('strong');label.textContent='⚽ 골 기록';goals.appendChild(label);
    if(m.stats.goals&&m.stats.goals.length){m.stats.goals.forEach(g=>{const line=document.createElement('div');line.textContent=g.quarter+'쿼터 · '+g.team+' · 경기 종료 '+g.time;goals.appendChild(line);});}
