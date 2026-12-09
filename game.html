@@ -75,7 +75,8 @@ p.x=Math.max(42,Math.min(W-42,p.x));p.y=Math.max(42,Math.min(H-42,p.y));
 }
 function kick(p){let dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy);if(d<65){let l=d||1;ball.vx=dx/l*480;ball.vy=dy/l*480;lastTouch=p===red?'red':'blue';const shootingRight=p===red&&ball.vx>0,shootingLeft=p===blue&&ball.vx<0;if(shootingRight||shootingLeft){const goalX=shootingRight?W-18:18;const projectedY=ball.y+ball.vy*((goalX-ball.x)/ball.vx);if(projectedY>H/2-goalH/2&&projectedY<H/2+goalH/2){if(p===red)validShotsRed++;else validShotsBlue++;}}}}
 function collide(p){let dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy),min=p.r+ball.r;if(d<min){let l=d||1,nx=dx/l,ny=dy/l;ball.x=p.x+nx*min;ball.y=p.y+ny*min;ball.vx+=nx*90+p.vx*.22;ball.vy+=ny*90+p.vy*.22;lastTouch=p===red?'red':'blue';}}
-function goal(team){if(team==='red'){redScore++;totalRedGoals++;quarterRedGoals++;goalLog.push({quarter,team:'빨강팀',time:Math.ceil(timeLeft/60)+':'+String(Math.ceil(timeLeft%60)).padStart(2,'0')});}else{blueScore++;totalBlueGoals++;quarterBlueGoals++;goalLog.push({quarter,team:'파랑팀',time:Math.ceil(timeLeft/60)+':'+String(Math.ceil(timeLeft%60)).padStart(2,'0')});}updateScore();resetPositions();}
+function formatMatchTime(){const elapsed=(extraTimeUsed?180:120)-timeLeft;const m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function goal(team){if(team==='red'){redScore++;totalRedGoals++;quarterRedGoals++;goalLog.push({quarter,team:'빨강팀',time:formatMatchTime()});}else{blueScore++;totalBlueGoals++;quarterBlueGoals++;goalLog.push({quarter,team:'파랑팀',time:formatMatchTime()});}updateScore();resetPositions();}
 function restartFromLine(x,y){
 const next=lastTouch==='red'?'blue':'red';
 // 아웃되면 공을 상대 팀이 아니라, 공을 받는 팀의 자기 골대 앞에 둔다.
