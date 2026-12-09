@@ -20,6 +20,7 @@ section{margin-top:32px;background:white;border-radius:18px;padding:26px;box-sha
 .match-score{font-size:24px;font-weight:900;color:#172033}
 .red-name{color:#e34d4d}.blue-name{color:#347fe0}.match-result{font-size:13px;font-weight:800;color:#53627a;text-align:right}.match-details{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end}.quarter-results{display:flex;gap:8px;flex-wrap:wrap}.quarter-line{font-size:13px;font-weight:800;color:#33435d;background:#e5ebf3;padding:7px 10px;border-radius:8px}
 .empty-history{padding:24px;text-align:center;color:#758198;background:#f5f7fa;border-radius:14px}
+.match-card{display:block}.match-card>.match-teams{margin-bottom:12px}.match-stats{margin-top:14px;padding:14px;background:#eaf0f7;border-radius:12px;color:#24334b}.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:9px;gap:8px;text-align:center}.stats-grid span{padding:9px;background:white;border-radius:8px;font-weight:800}.goal-log{margin-top:12px;line-height:1.8;font-size:13px}.goal-log div{padding:3px 0;color:#4b5b73}
 footer{text-align:center;color:#748096;padding:35px}
 @media(max-width:520px){.match-card{align-items:flex-start;flex-direction:column}.match-details{justify-content:flex-start}.match-result{text-align:left}}
 </style>
@@ -27,8 +28,8 @@ footer{text-align:center;color:#748096;padding:35px}
 <body>
 <header><div class="logo">MY WEBSITE</div><nav><a class="active" href="index.html">홈</a><a href="game.html">게임</a></nav></header>
 <main>
-<div class="hero"><h1>친구와 함께 1대1 축구 경기!!</h1><p>3분 동안 더 많은 골을 넣은 팀에 불 한 개가 켜져요!<br>3분씩 총 3쿼터로 진행되니 끝까지 포기하지 말고 도전해 봐요!</p><a class="button" href="game.html">⚽ 축구 게임 하러 가기</a></div>
-<section><h2>🎮 1대1 미니 축구</h2><p>친구와 함께 빨강팀과 파랑팀으로 나누어 축구 대결을 펼쳐 보세요. 각 쿼터는 3분 동안 진행되고, 더 많은 골을 넣은 팀은 불 한 개를 획득해요. 총 3쿼터가 끝날 때까지 최선을 다해 승리에 도전해 보세요!</p><a href="game.html">축구 게임 시작하기 →</a></section>
+<div class="hero"><h1>친구와 함께 1대1 축구 경기!!</h1><p>2분 동안 더 많은 골을 넣은 팀에 불 한 개가 켜져요!<br>2분씩 총 3쿼터로 진행되니 끝까지 포기하지 말고 도전해 봐요!</p><a class="button" href="game.html">⚽ 축구 게임 하러 가기</a></div>
+<section><h2>🎮 1대1 미니 축구</h2><p>친구와 함께 빨강팀과 파랑팀으로 나누어 축구 대결을 펼쳐 보세요. 각 쿼터는 2분 동안 진행되고, 더 많은 골을 넣은 팀은 불 한 개를 획득해요. 총 3쿼터가 끝날 때까지 최선을 다해 승리에 도전해 보세요!</p><a href="game.html">축구 게임 시작하기 →</a></section>
 <section id="history">
 <div class="history-title"><h2>🏆 날짜별 경기 기록</h2><span>지난 경기 모아보기</span></div>
 <p class="history-sub">경기를 마치면 날짜별로 결과가 자동 저장돼요.</p>
@@ -43,39 +44,38 @@ let records=[];
 try{records=JSON.parse(localStorage.getItem('miniSoccerMatches')||'[]');}catch(e){records=[];}
 if(!records.length)return;
 const groups={};
-records.slice().reverse().forEach((match)=>{
-  const date=match.date||'날짜 미상';
-  (groups[date]||(groups[date]=[])).push(match);
-});
+records.slice().reverse().forEach(match=>{const date=match.date||'날짜 미상';(groups[date]||(groups[date]=[])).push(match);});
 root.innerHTML='';
 Object.entries(groups).forEach(([date,matches])=>{
-  const group=document.createElement('div');group.className='date-group';
-  const heading=document.createElement('div');heading.className='date-heading';heading.textContent='📅 '+date;group.appendChild(heading);
-  matches.forEach((m)=>{
-    const card=document.createElement('div');card.className='match-card';
-    const teams=document.createElement('div');teams.className='match-teams';
-    const red=document.createElement('span');red.className='red-name';red.textContent='🔴 빨강팀';
-    const score=document.createElement('span');score.className='match-score';score.textContent=(m.redWins??0)+' : '+(m.blueWins??0);
-    const blue=document.createElement('span');blue.className='blue-name';blue.textContent='🔵 파랑팀';
-    teams.append(red,score,blue);
-    const details=document.createElement('div');details.className='quarter-results';
-    if(Array.isArray(m.quarters)&&m.quarters.length){
-      m.quarters.forEach((q,i)=>{
-        const line=document.createElement('div');line.className='quarter-line';
-        const redGoals=q.red??0, blueGoals=q.blue??0;\n        const quarterWinner=redGoals>blueGoals?'빨강승':blueGoals>redGoals?'파랑승':'무승부';\n        line.textContent=(i+1)+'쿼터  빨강팀 '+redGoals+' : '+blueGoals+' 파랑팀  ['+(i+1)+'쿼터 '+quarterWinner+']';
-        details.appendChild(line);
-      });
-    }else{
-      const line=document.createElement('div');line.className='quarter-line';
-      line.textContent='쿼터별 점수는 이전 경기 기록이라 표시할 수 없어요.';
-      details.appendChild(line);
-    }
-    const result=document.createElement('div');result.className='match-result';
-    result.textContent=m.winner==='draw'?'🤝 최종 무승부':'우승팀 '+(m.winner==='red'?'빨강':'파랑');
-    const info=document.createElement('div');info.className='match-details';info.append(details,result);
-    card.append(teams,info);group.appendChild(card);
-  });
-  root.appendChild(group);
+ const group=document.createElement('div');group.className='date-group';
+ const heading=document.createElement('div');heading.className='date-heading';heading.textContent='📅 '+date;group.appendChild(heading);
+ matches.forEach(m=>{
+  const card=document.createElement('div');card.className='match-card';
+  const teams=document.createElement('div');teams.className='match-teams';
+  const red=document.createElement('span');red.className='red-name';red.textContent='🔴 빨강팀';
+  const score=document.createElement('span');score.className='match-score';score.textContent=(m.redWins??0)+' : '+(m.blueWins??0);
+  const blue=document.createElement('span');blue.className='blue-name';blue.textContent='🔵 파랑팀';
+  teams.append(red,score,blue);
+  const details=document.createElement('div');details.className='quarter-results';
+  if(Array.isArray(m.quarters)&&m.quarters.length){m.quarters.forEach((q,n)=>{const line=document.createElement('div');line.className='quarter-line';const a=q.red??0,b=q.blue??0,w=a>b?'빨강승':b>a?'파랑승':'무승부';line.textContent=(n+1)+'쿼터 빨강팀 '+a+' : '+b+' 파랑팀 ['+(n+1)+'쿼터 '+w+']';details.appendChild(line);});}
+  else{const line=document.createElement('div');line.className='quarter-line';line.textContent='쿼터별 점수는 이전 경기 기록이라 표시할 수 없어요.';details.appendChild(line);}
+  const result=document.createElement('div');result.className='match-result';result.textContent=(m.time?m.time+' · ':'')+(m.winner==='draw'?'🤝 최종 무승부':'우승팀 '+(m.winner==='red'?'빨강':'파랑'));
+  const info=document.createElement('div');info.className='match-details';info.append(details,result);
+  card.append(teams,info);
+  if(m.stats){
+   const stats=document.createElement('div');stats.className='match-stats';
+   const heading=document.createElement('strong');heading.textContent='📊 경기 통계';stats.appendChild(heading);
+   const table=document.createElement('div');table.className='stats-grid';
+   [['볼 소유',m.stats.redPossession??0+'%',m.stats.bluePossession??0+'%'],['유효 슈팅',m.stats.redShots??0+'회',m.stats.blueShots??0+'회']].forEach(row=>{row.forEach((v,j)=>{const cell=document.createElement('span');cell.textContent=typeof v==='number'?(j===0?v:v):v;table.appendChild(cell);});});
+   stats.appendChild(table);
+   const goals=document.createElement('div');goals.className='goal-log';const label=document.createElement('strong');label.textContent='⚽ 골 기록';goals.appendChild(label);
+   if(m.stats.goals&&m.stats.goals.length){m.stats.goals.forEach(g=>{const line=document.createElement('div');line.textContent=g.quarter+'쿼터 · '+g.team+' · 경기 종료 '+g.time;goals.appendChild(line);});}
+   else{const line=document.createElement('div');line.textContent='득점 기록 없음';goals.appendChild(line);}
+   stats.appendChild(goals);card.appendChild(stats);
+  }else{const old=document.createElement('div');old.className='match-stats';old.textContent='이전 경기라 통계 기록이 저장되어 있지 않아요.';card.appendChild(old);}
+  group.appendChild(card);
+ });
+ root.appendChild(group);
 });
 })();
 </script>
