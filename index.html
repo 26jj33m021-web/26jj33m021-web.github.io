@@ -55,14 +55,14 @@ Object.entries(groups).forEach(([date,matches])=>{
     const card=document.createElement('div');card.className='match-card';
     const teams=document.createElement('div');teams.className='match-teams';
     const red=document.createElement('span');red.className='red-name';red.textContent='🔴 빨강팀';
-    const score=document.createElement('span');score.className='match-score';score.textContent=(m.redScore??0)+' : '+(m.blueScore??0);
+    const score=document.createElement('span');score.className='match-score';score.textContent=(m.redWins??0)+' : '+(m.blueWins??0);
     const blue=document.createElement('span');blue.className='blue-name';blue.textContent='🔵 파랑팀';
     teams.append(red,score,blue);
     const details=document.createElement('div');details.className='quarter-results';
     if(Array.isArray(m.quarters)&&m.quarters.length){
       m.quarters.forEach((q,i)=>{
         const line=document.createElement('div');line.className='quarter-line';
-        line.textContent=(i+1)+'쿼터  '+(q.red??0)+' : '+(q.blue??0);
+        const redGoals=q.red??0, blueGoals=q.blue??0;\n        const quarterWinner=redGoals>blueGoals?'빨강승':blueGoals>redGoals?'파랑승':'무승부';\n        line.textContent=(i+1)+'쿼터  빨강팀 '+redGoals+' : '+blueGoals+' 파랑팀  ['+(i+1)+'쿼터 '+quarterWinner+']';
         details.appendChild(line);
       });
     }else{
@@ -71,7 +71,7 @@ Object.entries(groups).forEach(([date,matches])=>{
       details.appendChild(line);
     }
     const result=document.createElement('div');result.className='match-result';
-    result.textContent=(m.winner==='draw'?'🤝 무승부':m.winner==='red'?'빨강팀 승리':'파랑팀 승리')+' · '+(m.redWins??0)+' : '+(m.blueWins??0)+' 쿼터';
+    result.textContent=m.winner==='draw'?'🤝 최종 무승부':'우승팀 '+(m.winner==='red'?'빨강':'파랑');
     const info=document.createElement('div');info.className='match-details';info.append(details,result);
     card.append(teams,info);group.appendChild(card);
   });
