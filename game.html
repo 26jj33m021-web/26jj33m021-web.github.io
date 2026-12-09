@@ -35,17 +35,17 @@ canvas{display:block;width:100%;height:auto;min-height:260px;border-radius:10px;
 (()=>{
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const W=900,H=520,goalH=156,keys={};
-let redScore=0,blueScore=0,totalRedGoals=0,totalBlueGoals=0,quarter=1,timeLeft=120,paused=false,finished=false,last=0,lastTouch=null;let redWins=0,blueWins=0,quarterRedGoals=0,quarterBlueGoals=0,extraTimeUsed=false,quarterResults=[];let possessionRed=0,possessionBlue=0,validShotsRed=0,validShotsBlue=0,goalLog=[];
+let redScore=0,blueScore=0,totalRedGoals=0,totalBlueGoals=0,quarter=1,timeLeft=120,paused=false,finished=false,last=0,lastTouch=null;let redWins=0,blueWins=0,quarterRedGoals=0,quarterBlueGoals=0,extraTimeUsed=false,quarterResults=[];let possessionRed=0,possessionBlue=0,validShotsRed=0,validShotsBlue=0,goalLog=[];let intermission=0;
 const red={x:235,y:H/2,r:23,color:'#f04444',vx:0,vy:0};
 const blue={x:665,y:H/2,r:23,color:'#3988ff',vx:0,vy:0};
 const ball={x:W/2,y:H/2,r:12,vx:0,vy:0};
 function resetPositions(){Object.assign(red,{x:235,y:H/2,vx:0,vy:0});Object.assign(blue,{x:665,y:H/2,vx:0,vy:0});Object.assign(ball,{x:W/2,y:H/2,vx:0,vy:0});lastTouch=null;}
-function restart(){redScore=0;blueScore=0;totalRedGoals=0;totalBlueGoals=0;redWins=0;blueWins=0;quarter=1;timeLeft=120;quarterRedGoals=0;quarterBlueGoals=0;extraTimeUsed=false;quarterResults=[];possessionRed=0;possessionBlue=0;validShotsRed=0;validShotsBlue=0;goalLog=[];finished=false;paused=false;document.getElementById('pause').textContent='Ⅱ 일시정지';updateScore();updateClock();updateDots();resetPositions();}
+function restart(){redScore=0;blueScore=0;totalRedGoals=0;totalBlueGoals=0;redWins=0;blueWins=0;quarter=1;timeLeft=120;quarterRedGoals=0;quarterBlueGoals=0;extraTimeUsed=false;quarterResults=[];possessionRed=0;possessionBlue=0;validShotsRed=0;validShotsBlue=0;goalLog=[];intermission=0;finished=false;paused=false;document.getElementById('pause').textContent='Ⅱ 일시정지';updateScore();updateClock();updateDots();resetPositions();}
 function updateClock(){document.getElementById('quarter').textContent=quarter+'쿼터'+(extraTimeUsed?' 연장전':'');const m=Math.floor(timeLeft/60),s=Math.floor(timeLeft%60);document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
 function updateScore(){document.getElementById('redScore').textContent=redScore;document.getElementById('blueScore').textContent=blueScore;}
 function updateDots(){[...document.querySelectorAll("#redDots .quarter-dot")].forEach((d,i)=>d.classList.toggle("filled",i<redWins));[...document.querySelectorAll("#blueDots .quarter-dot")].forEach((d,i)=>d.classList.toggle("filled",i<blueWins));}
 function saveMatch(){let records=[];try{records=JSON.parse(localStorage.getItem('miniSoccerMatches')||'[]');}catch(e){records=[];}const now=new Date();const date=now.getFullYear()+'. '+String(now.getMonth()+1).padStart(2,'0')+'. '+String(now.getDate()).padStart(2,'0');const time=now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});const totalPossession=possessionRed+possessionBlue;const stats={redPossession:totalPossession?Math.round(possessionRed/totalPossession*100):0,bluePossession:totalPossession?Math.round(possessionBlue/totalPossession*100):0,redShots:validShotsRed,blueShots:validShotsBlue,goals:goalLog};records.push({date,time,redScore:totalRedGoals,blueScore:totalBlueGoals,redWins,blueWins,quarters:quarterResults,winner:redWins>blueWins?'red':blueWins>redWins?'blue':'draw',stats});localStorage.setItem('miniSoccerMatches',JSON.stringify(records));}
-function finishQuarter(){quarterResults.push({red:quarterRedGoals,blue:quarterBlueGoals});if(quarterRedGoals>quarterBlueGoals)redWins++;else if(quarterBlueGoals>quarterRedGoals)blueWins++;updateDots();if(quarter>=3){finished=true;saveMatch();return;}quarter++;redScore=0;blueScore=0;timeLeft=120;quarterRedGoals=0;quarterBlueGoals=0;extraTimeUsed=false;updateScore();resetPositions();updateClock();}
+function finishQuarter(){quarterResults.push({red:quarterRedGoals,blue:quarterBlueGoals});if(quarterRedGoals>quarterBlueGoals)redWins++;else if(quarterBlueGoals>quarterRedGoals)blueWins++;updateDots();if(quarter>=3){finished=true;saveMatch();return;}quarter++;redScore=0;blueScore=0;timeLeft=120;quarterRedGoals=0;quarterBlueGoals=0;extraTimeUsed=false;updateScore();resetPositions();updateClock();intermission=3;}
 function draw(){
 ctx.clearRect(0,0,W,H);ctx.fillStyle='#27884c';ctx.fillRect(0,0,W,H);
 ctx.strokeStyle='rgba(255,255,255,.78)';ctx.lineWidth=4;ctx.strokeRect(18,18,W-36,H-36);
@@ -56,7 +56,7 @@ ctx.fillStyle='#e8edf3';ctx.fillRect(0,H/2-goalH/2,18,goalH);ctx.fillRect(W-18,H
 ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(18,H/2-goalH/2,28,goalH);ctx.fillRect(W-46,H/2-goalH/2,28,goalH);
 drawPlayer(red,'R');drawPlayer(blue,'B');
 drawSoccerBall();
-if(paused||finished){ctx.fillStyle='#071323aa';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 42px Arial';ctx.fillText(finished?(redWins>blueWins?'🔴 빨강팀 승리!':blueWins>redWins?'🔵 파랑팀 승리!':'🤝 무승부!'):'일시정지',W/2,H/2);ctx.font='20px Arial';ctx.fillText(finished?'3쿼터 종료! 다시 시작을 눌러 재경기!':'일시정지를 해제하고 계속해!',W/2,H/2+42);}
+if(paused||finished||intermission>0){ctx.fillStyle='#071323cc';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 42px Arial';ctx.fillText(intermission>0?'경기 종료 !':finished?(redWins>blueWins?'🔴 빨강팀 승리!':blueWins>redWins?'🔵 파랑팀 승리!':'🤝 무승부!'):'일시정지',W/2,H/2-12);ctx.font='bold 25px Arial';ctx.fillText(intermission>0?Math.ceil(intermission)+'초 후 다음 쿼터가 시작 됩니다.':finished?'3쿼터 종료! 다시 시작을 눌러 재경기!':'일시정지를 해제하고 계속해!',W/2,H/2+38);}
 }
 function drawSoccerBall(){
 ctx.save();ctx.translate(ball.x,ball.y);
@@ -98,6 +98,7 @@ if(next==='blue'){
 lastTouch=null;
 }
 function update(dt){
+if(intermission>0){intermission=Math.max(0,intermission-dt);return;}
 if(lastTouch==='red')possessionRed+=dt;else if(lastTouch==='blue')possessionBlue+=dt;
 timeLeft-=dt;if(timeLeft<=0){timeLeft=0;updateClock();if(quarterRedGoals===quarterBlueGoals&&!extraTimeUsed){extraTimeUsed=true;timeLeft=60;updateClock();return;}finishQuarter();return;}updateClock();
 movePlayer(red,'w','s','a','d',dt);movePlayer(blue,'ArrowUp','ArrowDown','ArrowLeft','ArrowRight',dt);
