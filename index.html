@@ -18,10 +18,10 @@ section{margin-top:32px;background:white;border-radius:18px;padding:26px;box-sha
 .match-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:16px;border-radius:14px;background:#f3f6fa}
 .match-teams{display:flex;align-items:center;gap:10px;font-weight:800;flex-wrap:wrap}
 .match-score{font-size:24px;font-weight:900;color:#172033}
-.red-name{color:#e34d4d}.blue-name{color:#347fe0}.match-result{font-size:13px;font-weight:800;color:#53627a;text-align:right}
+.red-name{color:#e34d4d}.blue-name{color:#347fe0}.match-result{font-size:13px;font-weight:800;color:#53627a;text-align:right}.match-details{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:flex-end}.quarter-results{display:flex;gap:8px;flex-wrap:wrap}.quarter-line{font-size:13px;font-weight:800;color:#33435d;background:#e5ebf3;padding:7px 10px;border-radius:8px}
 .empty-history{padding:24px;text-align:center;color:#758198;background:#f5f7fa;border-radius:14px}
 footer{text-align:center;color:#748096;padding:35px}
-@media(max-width:520px){.match-card{align-items:flex-start;flex-direction:column}.match-result{text-align:left}}
+@media(max-width:520px){.match-card{align-items:flex-start;flex-direction:column}.match-details{justify-content:flex-start}.match-result{text-align:left}}
 </style>
 </head>
 <body>
@@ -58,9 +58,22 @@ Object.entries(groups).forEach(([date,matches])=>{
     const score=document.createElement('span');score.className='match-score';score.textContent=(m.redScore??0)+' : '+(m.blueScore??0);
     const blue=document.createElement('span');blue.className='blue-name';blue.textContent='🔵 파랑팀';
     teams.append(red,score,blue);
+    const details=document.createElement('div');details.className='quarter-results';
+    if(Array.isArray(m.quarters)&&m.quarters.length){
+      m.quarters.forEach((q,i)=>{
+        const line=document.createElement('div');line.className='quarter-line';
+        line.textContent=(i+1)+'쿼터  '+(q.red??0)+' : '+(q.blue??0);
+        details.appendChild(line);
+      });
+    }else{
+      const line=document.createElement('div');line.className='quarter-line';
+      line.textContent='쿼터별 점수는 이전 경기 기록이라 표시할 수 없어요.';
+      details.appendChild(line);
+    }
     const result=document.createElement('div');result.className='match-result';
     result.textContent=(m.winner==='draw'?'🤝 무승부':m.winner==='red'?'빨강팀 승리':'파랑팀 승리')+' · '+(m.redWins??0)+' : '+(m.blueWins??0)+' 쿼터';
-    card.append(teams,result);group.appendChild(card);
+    const info=document.createElement('div');info.className='match-details';info.append(details,result);
+    card.append(teams,info);group.appendChild(card);
   });
   root.appendChild(group);
 });
