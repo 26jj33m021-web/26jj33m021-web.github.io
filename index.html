@@ -12,7 +12,16 @@ main{max-width:1000px;margin:70px auto;padding:0 22px}.hero{background:linear-gr
 h1{font-size:clamp(30px,6vw,48px);margin:0 0 14px}.hero p{font-size:18px;line-height:1.7;margin:0 auto 28px;max-width:600px}
 .button{display:inline-block;background:#fff;color:#17345c;text-decoration:none;padding:14px 24px;border-radius:12px;font-weight:800}
 section{margin-top:32px;background:white;border-radius:18px;padding:26px;box-shadow:0 8px 28px #1b31500d}
+.history-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.history-title h2{margin:0}.history-sub{color:#6d7890;margin:8px 0 20px}
+.date-group{margin-top:18px}.date-heading{font-size:16px;font-weight:800;color:#253653;border-bottom:1px solid #e7ebf2;padding-bottom:9px}
+.match-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:16px;border-radius:14px;background:#f3f6fa}
+.match-teams{display:flex;align-items:center;gap:10px;font-weight:800;flex-wrap:wrap}
+.match-score{font-size:24px;font-weight:900;color:#172033}
+.red-name{color:#e34d4d}.blue-name{color:#347fe0}.match-result{font-size:13px;font-weight:800;color:#53627a;text-align:right}
+.empty-history{padding:24px;text-align:center;color:#758198;background:#f5f7fa;border-radius:14px}
 footer{text-align:center;color:#748096;padding:35px}
+@media(max-width:520px){.match-card{align-items:flex-start;flex-direction:column}.match-result{text-align:left}}
 </style>
 </head>
 <body>
@@ -20,7 +29,42 @@ footer{text-align:center;color:#748096;padding:35px}
 <main>
 <div class="hero"><h1>친구와 함께 1대1 축구 경기!!</h1><p>3분 동안 더 많은 골을 넣은 팀에 불 한 개가 켜져요!<br>3분씩 총 3쿼터로 진행되니 끝까지 포기하지 말고 도전해 봐요!</p><a class="button" href="game.html">⚽ 축구 게임 하러 가기</a></div>
 <section><h2>🎮 1대1 미니 축구</h2><p>친구와 함께 빨강팀과 파랑팀으로 나누어 축구 대결을 펼쳐 보세요. 각 쿼터는 3분 동안 진행되고, 더 많은 골을 넣은 팀은 불 한 개를 획득해요. 총 3쿼터가 끝날 때까지 최선을 다해 승리에 도전해 보세요!</p><a href="game.html">축구 게임 시작하기 →</a></section>
+<section id="history">
+<div class="history-title"><h2>🏆 날짜별 경기 기록</h2><span>지난 경기 모아보기</span></div>
+<p class="history-sub">경기를 마치면 날짜별로 결과가 자동 저장돼요.</p>
+<div id="historyList"><div class="empty-history">아직 기록된 경기가 없어요.<br>친구와 첫 경기를 시작해 보세요!</div></div>
+</section>
 </main>
 <footer>MY WEBSITE</footer>
+<script>
+(()=>{
+const root=document.getElementById('historyList');
+let records=[];
+try{records=JSON.parse(localStorage.getItem('miniSoccerMatches')||'[]');}catch(e){records=[];}
+if(!records.length)return;
+const groups={};
+records.slice().reverse().forEach((match)=>{
+  const date=match.date||'날짜 미상';
+  (groups[date]||(groups[date]=[])).push(match);
+});
+root.innerHTML='';
+Object.entries(groups).forEach(([date,matches])=>{
+  const group=document.createElement('div');group.className='date-group';
+  const heading=document.createElement('div');heading.className='date-heading';heading.textContent='📅 '+date;group.appendChild(heading);
+  matches.forEach((m)=>{
+    const card=document.createElement('div');card.className='match-card';
+    const teams=document.createElement('div');teams.className='match-teams';
+    const red=document.createElement('span');red.className='red-name';red.textContent='🔴 빨강팀';
+    const score=document.createElement('span');score.className='match-score';score.textContent=(m.redScore??0)+' : '+(m.blueScore??0);
+    const blue=document.createElement('span');blue.className='blue-name';blue.textContent='🔵 파랑팀';
+    teams.append(red,score,blue);
+    const result=document.createElement('div');result.className='match-result';
+    result.textContent=(m.winner==='draw'?'🤝 무승부':m.winner==='red'?'빨강팀 승리':'파랑팀 승리')+' · '+(m.redWins??0)+' : '+(m.blueWins??0)+' 쿼터';
+    card.append(teams,result);group.appendChild(card);
+  });
+  root.appendChild(group);
+});
+})();
+</script>
 </body>
 </html>
