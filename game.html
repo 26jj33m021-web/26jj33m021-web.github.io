@@ -21,7 +21,7 @@ canvas{display:block;width:100%;height:auto;min-height:260px;border-radius:10px;
 <header><strong>⚽ MY WEBSITE</strong><nav><a href="index.html">홈</a><a class="active" href="game.html">게임</a></nav></header>
 <main>
 <div class="top"><h1>1대1 미니 축구</h1><p>친구와 함께 상대 팀 골대에 공을 넣어 봐!</p></div>
-<div class="match-info"><span id="quarter">1쿼터</span><span id="timer">03:00</span></div>
+<div class="match-info"><span id="quarter">1쿼터</span><span id="timer">02:00</span></div>
 <div class="scoreboard"><div class="team-label red"><span class="quarter-dots red-dots" id="redDots"><span class="quarter-dot"></span><span class="quarter-dot"></span><span class="quarter-dot"></span></span><span>빨강팀</span></div><span class="score" id="redScore">0</span><span>:</span><span class="score" id="blueScore">0</span><div class="team-label blue"><span>파랑팀</span><span class="quarter-dots blue-dots" id="blueDots"><span class="quarter-dot"></span><span class="quarter-dot"></span><span class="quarter-dot"></span></span></div></div>
 <div class="stats-link-wrap" id="statsLinkWrap" hidden><a class="stats-link" href="index.html#history">📊 경기 통계 보러 가기</a></div>
 <div class="field-wrap"><canvas id="field" width="900" height="520" aria-label="축구 경기장"></canvas></div>
@@ -30,23 +30,24 @@ canvas{display:block;width:100%;height:auto;min-height:260px;border-radius:10px;
 <div class="card"><h3 class="red">🔴 빨강팀</h3>이동: <b>W A S D</b><br>슛: <b>Space</b></div>
 <div class="card"><h3 class="blue">🔵 파랑팀</h3>이동: <b>방향키 ↑ ↓ ← →</b><br>슛: <b>Enter</b></div>
 </div>
-<p class="note">각 쿼터는 3분이고 무승부면 1분 연장해. 쿼터별 승리 동그라미가 더 많은 팀이 최종 승리해! 선수 가까이에서 슛 키를 누르면 공을 찰 수 있어.</p>
+<p class="note">각 쿼터는 2분이고 무승부면 1분 연장해. 쿼터별 승리 동그라미가 더 많은 팀이 최종 승리해! 선수 가까이에서 슛 키를 누르면 공을 찰 수 있어.</p>
 </main>
 <script>
 (()=>{
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const W=900,H=520,goalH=156,keys={};
-let redScore=0,blueScore=0,totalRedGoals=0,totalBlueGoals=0,quarter=1,timeLeft=180,paused=false,finished=false,last=0,lastTouch=null;let redWins=0,blueWins=0,quarterRedGoals=0,quarterBlueGoals=0,extraTimeUsed=false,quarterResults=[];let possessionRed=0,possessionBlue=0,validShotsRed=0,validShotsBlue=0,goalLog=[];let intermission=0;
+let redScore=0,blueScore=0,totalRedGoals=0,totalBlueGoals=0,quarter=1,timeLeft=120,paused=false,finished=false,last=0,lastTouch=null;let redWins=0,blueWins=0,quarterRedGoals=0,quarterBlueGoals=0,extraTimeUsed=false,quarterResults=[];let possessionRed=0,possessionBlue=0,validShotsRed=0,validShotsBlue=0,goalLog=[];let intermission=0,fireworks=[];
 const red={x:235,y:H/2,r:23,color:'#f04444',vx:0,vy:0};
 const blue={x:665,y:H/2,r:23,color:'#3988ff',vx:0,vy:0};
 const ball={x:W/2,y:H/2,r:12,vx:0,vy:0};
 function resetPositions(){Object.assign(red,{x:235,y:H/2,vx:0,vy:0});Object.assign(blue,{x:665,y:H/2,vx:0,vy:0});Object.assign(ball,{x:W/2,y:H/2,vx:0,vy:0});lastTouch=null;}
-function restart(){document.getElementById('statsLinkWrap').hidden=true;redScore=0;blueScore=0;totalRedGoals=0;totalBlueGoals=0;redWins=0;blueWins=0;quarter=1;timeLeft=180;quarterRedGoals=0;quarterBlueGoals=0;extraTimeUsed=false;quarterResults=[];possessionRed=0;possessionBlue=0;validShotsRed=0;validShotsBlue=0;goalLog=[];intermission=0;finished=false;paused=false;document.getElementById('pause').textContent='Ⅱ 일시정지';updateScore();updateClock();updateDots();resetPositions();}
+function restart(){document.getElementById('statsLinkWrap').hidden=true;redScore=0;blueScore=0;totalRedGoals=0;totalBlueGoals=0;redWins=0;blueWins=0;quarter=1;timeLeft=120;quarterRedGoals=0;quarterBlueGoals=0;extraTimeUsed=false;quarterResults=[];possessionRed=0;possessionBlue=0;validShotsRed=0;validShotsBlue=0;goalLog=[];intermission=0;finished=false;paused=false;document.getElementById('pause').textContent='Ⅱ 일시정지';updateScore();updateClock();updateDots();resetPositions();}
 function updateClock(){document.getElementById('quarter').textContent=quarter+'쿼터'+(extraTimeUsed?' 연장전':'');const m=Math.floor(timeLeft/60),s=Math.floor(timeLeft%60);document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
 function updateScore(){document.getElementById('redScore').textContent=redScore;document.getElementById('blueScore').textContent=blueScore;}
 function updateDots(){[...document.querySelectorAll("#redDots .quarter-dot")].forEach((d,i)=>d.classList.toggle("filled",i<redWins));[...document.querySelectorAll("#blueDots .quarter-dot")].forEach((d,i)=>d.classList.toggle("filled",i<blueWins));}
 function saveMatch(){let records=[];try{records=JSON.parse(localStorage.getItem('miniSoccerMatches')||'[]');}catch(e){records=[];}const now=new Date();const date=now.getFullYear()+'. '+String(now.getMonth()+1).padStart(2,'0')+'. '+String(now.getDate()).padStart(2,'0');const time=now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});const totalPossession=possessionRed+possessionBlue;const stats={redPossession:totalPossession?Math.round(possessionRed/totalPossession*100):0,bluePossession:totalPossession?Math.round(possessionBlue/totalPossession*100):0,redShots:validShotsRed,blueShots:validShotsBlue,goals:goalLog};records.push({date,time,redScore:totalRedGoals,blueScore:totalBlueGoals,redWins,blueWins,quarters:quarterResults,winner:redWins>blueWins?'red':blueWins>redWins?'blue':'draw',stats});localStorage.setItem('miniSoccerMatches',JSON.stringify(records));}
-function finishQuarter(){quarterResults.push({red:quarterRedGoals,blue:quarterBlueGoals});if(quarterRedGoals>quarterBlueGoals)redWins++;else if(quarterBlueGoals>quarterRedGoals)blueWins++;updateDots();if(quarter>=3){finished=true;saveMatch();document.getElementById('statsLinkWrap').hidden=false;return;}quarter++;redScore=0;blueScore=0;timeLeft=180;quarterRedGoals=0;quarterBlueGoals=0;extraTimeUsed=false;updateScore();resetPositions();updateClock();intermission=3;}
+function burstFireworks(){fireworks=[];for(let b=0;b<5;b++){const cx=120+Math.random()*(W-240),cy=70+Math.random()*220,hue=Math.floor(Math.random()*360);for(let i=0;i<34;i++){const ang=Math.PI*2*i/34,spd=65+Math.random()*145;fireworks.push({x:cx,y:cy,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,life:1,hue});}}}
+function finishQuarter(){quarterResults.push({red:quarterRedGoals,blue:quarterBlueGoals});if(quarterRedGoals>quarterBlueGoals)redWins++;else if(quarterBlueGoals>quarterRedGoals)blueWins++;updateDots();burstFireworks();if(quarter>=3){finished=true;saveMatch();document.getElementById('statsLinkWrap').hidden=false;return;}intermission=3;quarter++;redScore=0;blueScore=0;timeLeft=120;quarterRedGoals=0;quarterBlueGoals=0;extraTimeUsed=false;updateScore();resetPositions();updateClock();}
 function draw(){
 ctx.clearRect(0,0,W,H);ctx.fillStyle='#27884c';ctx.fillRect(0,0,W,H);
 ctx.strokeStyle='rgba(255,255,255,.78)';ctx.lineWidth=4;ctx.strokeRect(18,18,W-36,H-36);
@@ -57,6 +58,7 @@ ctx.fillStyle='#e8edf3';ctx.fillRect(0,H/2-goalH/2,18,goalH);ctx.fillRect(W-18,H
 ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(18,H/2-goalH/2,28,goalH);ctx.fillRect(W-46,H/2-goalH/2,28,goalH);
 drawPlayer(red,'R');drawPlayer(blue,'B');
 drawSoccerBall();
+if(intermission>0||finished){fireworks.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='hsl('+p.hue+',100%,65%)';ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;}
 if(paused||finished||intermission>0){ctx.fillStyle='#071323cc';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 42px Arial';ctx.fillText(intermission>0?'경기 종료 !':finished?(redWins>blueWins?'🔴 빨강팀 승리!':blueWins>redWins?'🔵 파랑팀 승리!':'🤝 무승부!'):'일시정지',W/2,H/2-12);ctx.font='bold 25px Arial';ctx.fillText(intermission>0?Math.ceil(intermission)+'초 후 다음 쿼터가 시작 됩니다.':finished?'3쿼터 종료! 다시 시작을 눌러 재경기!':'일시정지를 해제하고 계속해!',W/2,H/2+38);}
 }
 function drawSoccerBall(){
@@ -76,7 +78,7 @@ p.x=Math.max(42,Math.min(W-42,p.x));p.y=Math.max(42,Math.min(H-42,p.y));
 }
 function kick(p){let dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy);if(d<65){let l=d||1;ball.vx=dx/l*480;ball.vy=dy/l*480;lastTouch=p===red?'red':'blue';const shootingRight=p===red&&ball.vx>0,shootingLeft=p===blue&&ball.vx<0;if(shootingRight||shootingLeft){const goalX=shootingRight?W-18:18;const projectedY=ball.y+ball.vy*((goalX-ball.x)/ball.vx);if(projectedY>H/2-goalH/2&&projectedY<H/2+goalH/2){if(p===red)validShotsRed++;else validShotsBlue++;}}}}
 function collide(p){let dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy),min=p.r+ball.r;if(d<min){let l=d||1,nx=dx/l,ny=dy/l;ball.x=p.x+nx*min;ball.y=p.y+ny*min;ball.vx+=nx*90+p.vx*.22;ball.vy+=ny*90+p.vy*.22;lastTouch=p===red?'red':'blue';}}
-function formatMatchTime(){const elapsed=(extraTimeUsed?240:180)-timeLeft;const m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function formatMatchTime(){const elapsed=(extraTimeUsed?180:120)-timeLeft;const m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
 function goal(team){if(team==='red'){redScore++;totalRedGoals++;quarterRedGoals++;goalLog.push({quarter,team:'빨강팀',time:formatMatchTime()});}else{blueScore++;totalBlueGoals++;quarterBlueGoals++;goalLog.push({quarter,team:'파랑팀',time:formatMatchTime()});}updateScore();resetPositions();}
 function restartFromLine(x,y){
 const next=lastTouch==='red'?'blue':'red';
@@ -99,7 +101,7 @@ if(next==='blue'){
 lastTouch=null;
 }
 function update(dt){
-if(intermission>0){intermission=Math.max(0,intermission-dt);return;}
+if(intermission>0){intermission=Math.max(0,intermission-dt);fireworks.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=85*dt;p.life-=dt/1.8;});fireworks=fireworks.filter(p=>p.life>0);return;}
 if(lastTouch==='red')possessionRed+=dt;else if(lastTouch==='blue')possessionBlue+=dt;
 timeLeft-=dt;if(timeLeft<=0){timeLeft=0;updateClock();if(quarterRedGoals===quarterBlueGoals&&!extraTimeUsed){extraTimeUsed=true;timeLeft=60;updateClock();return;}finishQuarter();return;}updateClock();
 movePlayer(red,'w','s','a','d',dt);movePlayer(blue,'ArrowUp','ArrowDown','ArrowLeft','ArrowRight',dt);
